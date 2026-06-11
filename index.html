@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🌈 打字小英雄 · Typing Heroes</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⌨️</text></svg>" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ========== 开始菜单 ========== -->
+    <section id="menu" class="screen active">
+      <div class="menu-card">
+        <h1 class="title">
+          <span class="title-emoji">🌈</span>
+          打字小英雄
+          <span class="title-sub">Typing Heroes</span>
+        </h1>
+
+        <!-- 选角色 -->
+        <div class="block">
+          <div class="block-label">① 选一个小伙伴</div>
+          <div id="characterPicker" class="char-picker"></div>
+        </div>
+
+        <!-- 选玩法内容 -->
+        <div class="block">
+          <div class="block-label">② 要打什么</div>
+          <div id="contentPicker" class="pill-row">
+            <button class="pill" data-content="homerow">🏠 中间一排（最简单）</button>
+            <button class="pill active" data-content="letters">🔤 单个字母</button>
+            <button class="pill" data-content="words">🐱 简单单词</button>
+            <button class="pill" data-content="words-long">📚 长单词（挑战）</button>
+          </div>
+        </div>
+
+        <!-- 选模式 -->
+        <div class="block">
+          <div class="block-label">③ 玩多久</div>
+          <div id="modePicker" class="pill-row">
+            <button class="pill active" data-mode="level">⏱️ 闯关（3 分钟）</button>
+            <button class="pill" data-mode="infinite">♾️ 无限模式</button>
+          </div>
+        </div>
+
+        <!-- 难度 -->
+        <div class="block">
+          <div class="block-label">
+            ④ 难度（飘落速度）
+            <span class="hint">随时都能在游戏里调整哦</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-end">🐢 慢</span>
+            <input id="difficulty" type="range" min="1" max="10" value="3" />
+            <span class="slider-end">快 🚀</span>
+          </div>
+          <div class="diff-dots" id="diffDots"></div>
+        </div>
+
+        <!-- 音量 -->
+        <div class="block">
+          <div class="block-label">⑤ 音量 🔊</div>
+          <div class="slider-row">
+            <span class="slider-end">🔈</span>
+            <input id="volume" type="range" min="0" max="100" value="80" />
+            <span class="slider-end">🔊</span>
+            <span class="vol-pct" id="volPct">80%</span>
+          </div>
+        </div>
+
+        <button id="startBtn" class="big-btn">开始玩！ ▶</button>
+        <p class="tip">💡 小提示：看屏幕下方的键盘，<b>会发光的键</b>就是要按的键～</p>
+      </div>
+    </section>
+
+    <!-- ========== 游戏画面 ========== -->
+    <section id="game" class="screen">
+      <header id="hud">
+        <div class="hud-item" id="hudScore"><span class="hud-ico">⭐</span><span class="hud-val" id="scoreVal">0</span></div>
+        <div class="hud-item" id="hudCombo"><span class="hud-ico">🔥</span><span class="hud-val" id="comboVal">0</span></div>
+        <div class="hud-item" id="hudLives"><span id="livesVal">❤️❤️❤️❤️❤️</span></div>
+        <div class="hud-item" id="hudTimer"><span class="hud-ico">⏱️</span><span class="hud-val" id="timerVal">3:00</span></div>
+        <div class="hud-item hud-diff">
+          <span class="hud-ico">🐢</span>
+          <input id="difficultyLive" type="range" min="1" max="10" value="3" />
+          <span class="hud-ico">🚀</span>
+        </div>
+        <div class="hud-item hud-vol" title="音量">
+          <span class="hud-ico">🔊</span>
+          <input id="volumeLive" type="range" min="0" max="100" value="80" />
+        </div>
+        <button id="musicBtn" class="icon-btn" title="音乐开关">🎵</button>
+        <button id="pauseBtn" class="icon-btn" title="暂停">⏸️</button>
+      </header>
+
+      <div id="playArea">
+        <div id="comboFlash"></div>
+      </div>
+
+      <div id="keyboard"></div>
+
+      <!-- 暂停遮罩 -->
+      <div id="pauseOverlay" class="overlay">
+        <div class="overlay-card">
+          <h2>休息一下 😊</h2>
+          <button id="resumeBtn" class="big-btn">继续玩 ▶</button>
+          <button id="quitBtn" class="ghost-btn">回到主菜单</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 结算画面 ========== -->
+    <section id="results" class="screen">
+      <div class="overlay-card results-card">
+        <div id="resultMascot" class="result-mascot"></div>
+        <h2 id="resultTitle">太棒啦！</h2>
+        <div id="starRow" class="star-row">⭐⭐⭐</div>
+        <div class="result-stats">
+          <div>得分 <b id="finalScore">0</b></div>
+          <div>打对 <b id="finalHits">0</b> 个</div>
+          <div>最高连击 <b id="finalCombo">0</b></div>
+        </div>
+        <button id="playAgainBtn" class="big-btn">再玩一次 🔁</button>
+        <button id="backMenuBtn" class="ghost-btn">回到主菜单</button>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

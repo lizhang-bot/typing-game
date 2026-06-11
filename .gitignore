@@ -1,0 +1,4 @@
+# 本地开发/预览用，不需要进仓库
+.claude/
+.DS_Store
+node_modules/
